@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Academic System — Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #0d1117;
+      --cream: #f5f0e8;
+      --gold: #c8a84b;
+      --gold-light: #e8d08a;
+      --rust: #b84c2e;
+      --sage: #4a6741;
+      --muted: #6b7280;
+      --border: #d4cfc4;
+      --card: #faf8f4;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Decorative background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 20%, rgba(200,168,75,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 80%, rgba(74,103,65,0.08) 0%, transparent 60%),
+        repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 60px,
+          rgba(200,168,75,0.03) 60px,
+          rgba(200,168,75,0.03) 61px
+        );
+      pointer-events: none;
+    }
+
+    .page-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      max-width: 960px;
+      width: 95%;
+      min-height: 580px;
+      border: 1px solid var(--border);
+      box-shadow: 0 32px 80px rgba(13,17,23,0.14), 0 8px 24px rgba(13,17,23,0.08);
+      border-radius: 2px;
+      overflow: hidden;
+      animation: fadeUp 0.7s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform: translateY(30px); }
+      to   { opacity:1; transform: translateY(0); }
+    }
+
+    /* Left Panel */
+    .left-panel {
+      background: var(--ink);
+      padding: 56px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .left-panel::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 280px; height: 280px;
+      border: 1px solid rgba(200,168,75,0.2);
+      border-radius: 50%;
+    }
+    .left-panel::after {
+      content: '';
+      position: absolute;
+      bottom: -60px; left: -60px;
+      width: 200px; height: 200px;
+      border: 1px solid rgba(200,168,75,0.12);
+      border-radius: 50%;
+    }
+
+    .brand {
+      position: relative; z-index: 1;
+    }
+
+    .brand-mark {
+      width: 44px; height: 44px;
+      border: 2px solid var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 28px;
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .brand h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--cream);
+      line-height: 1.15;
+      letter-spacing: -0.5px;
+    }
+
+    .brand h1 span {
+      color: var(--gold);
+    }
+
+    .brand p {
+      margin-top: 16px;
+      font-size: 14px;
+      color: rgba(245,240,232,0.5);
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    .role-pills {
+      position: relative; z-index: 1;
+    }
+
+    .role-pills p {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: rgba(245,240,232,0.35);
+      margin-bottom: 14px;
+    }
+
+    .pills {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border: 1px solid rgba(200,168,75,0.2);
+      border-radius: 2px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .pill:hover { border-color: rgba(200,168,75,0.5); background: rgba(200,168,75,0.05); }
+
+    .pill-icon {
+      width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      background: rgba(200,168,75,0.1);
+      border-radius: 50%;
+    }
+
+    .pill-info strong {
+      display: block;
+      font-size: 13px;
+      color: var(--cream);
+      font-weight: 500;
+    }
+
+    .pill-info span {
+      font-size: 11px;
+      color: rgba(245,240,232,0.4);
+    }
+
+    /* Right Panel */
+    .right-panel {
+      background: var(--card);
+      padding: 56px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .login-header {
+      margin-bottom: 36px;
+    }
+
+    .login-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.3px;
+    }
+
+    .login-header p {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .divider {
+      width: 40px;
+      height: 2px;
+      background: var(--gold);
+      margin: 16px 0;
+    }
+
+    .form-group {
+      margin-bottom: 22px;
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--ink);
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px 16px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      color: var(--ink);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(200,168,75,0.12);
+    }
+
+    input::placeholder { color: #b0aaa0; }
+
+    .btn-login {
+      width: 100%;
+      padding: 14px;
+      background: var(--ink);
+      color: var(--cream);
+      border: none;
+      border-radius: 2px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      margin-top: 8px;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.2s;
+    }
+
+    .btn-login::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--gold);
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+    }
+
+    .btn-login:hover::after { transform: translateX(0); }
+    .btn-login span { position: relative; z-index: 1; }
+
+    .error-msg {
+      background: rgba(184,76,46,0.08);
+      border: 1px solid rgba(184,76,46,0.3);
+      color: var(--rust);
+      padding: 11px 14px;
+      border-radius: 2px;
+      font-size: 13px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .error-msg.visible { display: block; }
+
+    .demo-hint {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .demo-hint p {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .demo-credentials {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .demo-cred {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 0;
+      transition: color 0.2s;
+    }
+
+    .demo-cred:hover { color: var(--ink); }
+
+    .demo-cred .badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    .badge.student { background: rgba(74,103,65,0.1); color: var(--sage); }
+    .badge.teacher { background: rgba(200,168,75,0.15); color: #8a6e1e; }
+    .badge.parent  { background: rgba(184,76,46,0.1);  color: var(--rust); }
+
+    @media (max-width: 680px) {
+      .page-wrap { grid-template-columns: 1fr; }
+      .left-panel { display: none; }
+      .right-panel { padding: 40px 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <!-- Left -->
+    <div class="left-panel">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <h1>Smart<br/><span>Academic</span><br/>System</h1>
+        <p>A unified portal for students, teachers, and parents to manage academic progress with clarity.</p>
+      </div>
+      <div class="role-pills">
+        <p>Portal Access</p>
+        <div class="pills">
+          <div class="pill"><div class="pill-icon">🎓</div><div class="pill-info"><strong>Students</strong><span>View marks & profile</span></div></div>
+          <div class="pill"><div class="pill-icon">📋</div><div class="pill-info"><strong>Teachers</strong><span>Enter & update marks</span></div></div>
+          <div class="pill"><div class="pill-icon">👨‍👩‍👧</div><div class="pill-info"><strong>Parents</strong><span>Track child's performance</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right -->
+    <div class="right-panel">
+      <div class="login-header">
+        <h2>Welcome back</h2>
+        <div class="divider"></div>
+        <p>Sign in to access your dashboard</p>
+      </div>
+
+      <div class="error-msg" id="errorMsg">Invalid username or password. Please try again.</div>
+
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="Enter your username" autocomplete="username"/>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password"/>
+      </div>
+
+      <button class="btn-login" id="loginBtn" onclick="handleLogin()">
+        <span>Sign In →</span>
+      </button>
+
+      <div class="demo-hint">
+        <p>Demo Accounts</p>
+        <div class="demo-credentials">
+          <div class="demo-cred" onclick="fillCreds('student1','pass123')">
+            <span class="badge student">Student</span>
+            student1 / pass123
+          </div>
+          <div class="demo-cred" onclick="fillCreds('teacher1','pass123')">
+            <span class="badge teacher">Teacher</span>
+            teacher1 / pass123
+          </div>
+          <div class="demo-cred" onclick="fillCreds('parent1','pass123')">
+            <span class="badge parent">Parent</span>
+            parent1 / pass123
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:3000';
+
+    function fillCreds(u, p) {
+      document.getElementById('username').value = u;
+      document.getElementById('password').value = p;
+    }
+
+    async function handleLogin() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const errorMsg = document.getElementById('errorMsg');
+      const btn = document.getElementById('loginBtn');
+
+      errorMsg.classList.remove('visible');
+      if (!username || !password) {
+        errorMsg.textContent = 'Please enter both username and password.';
+        errorMsg.classList.add('visible');
+        return;
+      }
+
+      btn.querySelector('span').textContent = 'Signing in…';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(`${API}/api/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          sessionStorage.setItem('user', JSON.stringify(data.user));
+          const role = data.user.role;
+          if (role === 'student')  window.location.href = 'student-dashboard.html';
+          else if (role === 'teacher') window.location.href = 'teacher-dashboard.html';
+          else if (role === 'parent')  window.location.href = 'parent-dashboard.html';
+        } else {
+          errorMsg.textContent = data.message || 'Invalid credentials.';
+          errorMsg.classList.add('visible');
+        }
+      } catch (err) {
+        errorMsg.textContent = 'Cannot connect to server. Make sure the backend is running on port 3000.';
+        errorMsg.classList.add('visible');
+      } finally {
+        btn.querySelector('span').textContent = 'Sign In →';
+        btn.disabled = false;
+      }
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleLogin();
+    });
+  </script>
+</body>
+</html>

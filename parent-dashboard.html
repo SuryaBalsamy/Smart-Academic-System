@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Parent Dashboard — Smart Academic System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink: #0d1117; --cream: #f5f0e8; --gold: #c8a84b;
+      --sage: #4a6741; --rust: #b84c2e;
+      --muted: #6b7280; --border: #d4cfc4; --card: #faf8f4;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--cream); min-height: 100vh; }
+
+    nav {
+      background: var(--ink); padding: 0 40px; height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid rgba(200,168,75,0.2);
+    }
+    .nav-brand { display: flex; align-items: center; gap: 12px; font-family: 'Playfair Display', serif; font-size: 17px; color: var(--cream); font-weight: 700; }
+    .nav-brand .mark { width: 30px; height: 30px; border: 1.5px solid var(--gold); display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--gold); }
+    .nav-right { display: flex; align-items: center; gap: 16px; }
+    .nav-user { font-size: 13px; color: rgba(245,240,232,0.6); }
+    .nav-user strong { color: var(--cream); }
+    .role-badge { font-size: 11px; padding: 3px 10px; background: rgba(184,76,46,0.2); color: #e07a5f; border-radius: 20px; }
+    .btn-logout { background: none; border: 1px solid rgba(200,168,75,0.3); color: rgba(245,240,232,0.6); padding: 6px 14px; border-radius: 2px; font-family: 'DM Sans', sans-serif; font-size: 12px; cursor: pointer; transition: all 0.2s; }
+    .btn-logout:hover { border-color: var(--gold); color: var(--gold); }
+
+    main { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+    .page-title { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+    .page-subtitle { font-size: 14px; color: var(--muted); margin-bottom: 36px; }
+
+    .child-selector {
+      background: var(--card); border: 1px solid var(--border); border-radius: 2px;
+      padding: 24px 28px; margin-bottom: 28px;
+      display: flex; align-items: flex-end; gap: 16px;
+      animation: slideIn 0.5s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    @keyframes slideIn { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+    .child-selector .field { flex: 1; }
+    label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--ink); font-weight: 500; margin-bottom: 7px; }
+    input, select { width: 100%; padding: 11px 14px; background: white; border: 1px solid var(--border); border-radius: 2px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink); outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+    input:focus, select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(200,168,75,0.12); }
+
+    .btn-view { padding: 11px 24px; background: var(--ink); color: var(--cream); border: none; border-radius: 2px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: background 0.2s; }
+    .btn-view:hover { background: #1e2733; }
+
+    /* Child Profile */
+    .child-profile {
+      background: var(--card); border: 1px solid var(--border); border-radius: 2px;
+      padding: 24px 28px; margin-bottom: 24px;
+      display: none;
+      animation: slideIn 0.4s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    .child-profile.visible { display: flex; align-items: center; gap: 24px; }
+    .avatar { width: 60px; height: 60px; background: var(--ink); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 24px; color: var(--gold); flex-shrink: 0; }
+    .profile-info h2 { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--ink); }
+    .profile-meta { display: flex; gap: 20px; margin-top: 8px; flex-wrap: wrap; }
+    .meta-item { font-size: 13px; color: var(--muted); }
+    .meta-item strong { color: var(--ink); font-weight: 500; }
+
+    /* Stats */
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; display: none; }
+    .stats-row.visible { display: grid; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); padding: 18px 20px; border-radius: 2px; }
+    .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); }
+    .stat-value { font-family: 'Playfair Display', serif; font-size: 28px; color: var(--ink); font-weight: 700; margin-top: 4px; }
+    .stat-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+    /* Performance */
+    .section-card { background: var(--card); border: 1px solid var(--border); border-radius: 2px; display: none; animation: slideIn 0.4s cubic-bezier(0.16,1,0.3,1) both; }
+    .section-card.visible { display: block; }
+    .section-header { padding: 18px 24px; border-bottom: 1px solid var(--border); }
+    .section-header h3 { font-family: 'Playfair Display', serif; font-size: 17px; color: var(--ink); }
+
+    table { width: 100%; border-collapse: collapse; }
+    th { padding: 10px 20px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--border); background: rgba(13,17,23,0.02); }
+    td { padding: 14px 20px; font-size: 14px; color: var(--ink); border-bottom: 1px solid rgba(212,207,196,0.4); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(200,168,75,0.04); }
+
+    .mark-pill { display: inline-block; padding: 3px 12px; border-radius: 20px; font-size: 13px; font-weight: 500; }
+    .mark-a { background: rgba(74,103,65,0.1); color: var(--sage); }
+    .mark-b { background: rgba(200,168,75,0.12); color: #8a6e1e; }
+    .mark-c { background: rgba(107,114,128,0.1); color: var(--muted); }
+    .mark-d { background: rgba(184,76,46,0.1); color: var(--rust); }
+
+    .progress-bar-wrap { width: 100%; background: var(--border); border-radius: 2px; height: 5px; overflow: hidden; }
+    .progress-bar { height: 100%; border-radius: 2px; }
+
+    /* Remarks */
+    .remark {
+      display: inline-block; font-size: 12px; padding: 3px 10px;
+      border-radius: 20px;
+    }
+    .remark-excellent { background: rgba(74,103,65,0.1); color: var(--sage); }
+    .remark-good { background: rgba(200,168,75,0.12); color: #8a6e1e; }
+    .remark-average { background: rgba(107,114,128,0.1); color: var(--muted); }
+    .remark-poor { background: rgba(184,76,46,0.1); color: var(--rust); }
+
+    .error-banner { padding: 14px 18px; background: rgba(184,76,46,0.08); border: 1px solid rgba(184,76,46,0.3); border-radius: 2px; color: var(--rust); font-size: 13px; margin-bottom: 20px; display: none; }
+    .error-banner.visible { display: block; }
+
+    @media (max-width: 680px) {
+      .child-selector { flex-direction: column; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-brand"><div class="mark">S</div>Smart Academic System</div>
+    <div class="nav-right">
+      <span class="nav-user">Signed in as <strong id="navUsername">—</strong></span>
+      <span class="role-badge">👨‍👩‍👧 Parent</span>
+      <button class="btn-logout" onclick="logout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <main>
+    <h1 class="page-title">Parent Dashboard</h1>
+    <p class="page-subtitle">Monitor your child's academic performance</p>
+
+    <div class="child-selector">
+      <div class="field">
+        <label>Child's Student Username</label>
+        <input type="text" id="childUsername" placeholder="Enter student username (e.g. student1)"/>
+      </div>
+      <button class="btn-view" onclick="viewChild()">View Performance</button>
+    </div>
+
+    <div class="error-banner" id="errorBanner"></div>
+
+    <!-- Child Profile -->
+    <div class="child-profile" id="childProfile">
+      <div class="avatar" id="childAvatar">—</div>
+      <div class="profile-info">
+        <h2 id="childName">—</h2>
+        <div class="profile-meta">
+          <div class="meta-item">Reg. No: <strong id="childRegNo">—</strong></div>
+          <div class="meta-item">Course: <strong id="childCourse">—</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row" id="statsRow">
+      <div class="stat-card">
+        <div class="stat-label">Subjects</div>
+        <div class="stat-value" id="stSubjects">0</div>
+        <div class="stat-sub">recorded</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Average</div>
+        <div class="stat-value" id="stAvg">—</div>
+        <div class="stat-sub">out of 100</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Highest</div>
+        <div class="stat-value" id="stHigh">—</div>
+        <div class="stat-sub" id="stHighSub">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Lowest</div>
+        <div class="stat-value" id="stLow">—</div>
+        <div class="stat-sub" id="stLowSub">—</div>
+      </div>
+    </div>
+
+    <!-- Marks Table -->
+    <div class="section-card" id="marksSection">
+      <div class="section-header">
+        <h3>Detailed Performance Report</h3>
+      </div>
+      <div id="marksContainer"></div>
+    </div>
+  </main>
+
+  <script>
+    const API = 'http://localhost:3000';
+    const user = JSON.parse(sessionStorage.getItem('user') || 'null');
+    if (!user || user.role !== 'parent') window.location.href = 'index.html';
+    document.getElementById('navUsername').textContent = user.username;
+
+    function grade(m) {
+      if (m >= 90) return 'A'; if (m >= 75) return 'B'; if (m >= 60) return 'C'; return 'D';
+    }
+    function gradeClass(m) {
+      if (m >= 90) return 'mark-a'; if (m >= 75) return 'mark-b'; if (m >= 60) return 'mark-c'; return 'mark-d';
+    }
+    function remarkClass(m) {
+      if (m >= 90) return ['remark-excellent','Excellent']; if (m >= 75) return ['remark-good','Good']; if (m >= 60) return ['remark-average','Average']; return ['remark-poor','Needs Improvement'];
+    }
+
+    async function viewChild() {
+      const username = document.getElementById('childUsername').value.trim();
+      const errBanner = document.getElementById('errorBanner');
+      errBanner.classList.remove('visible');
+
+      if (!username) { errBanner.textContent = 'Please enter the student username.'; errBanner.classList.add('visible'); return; }
+
+      // Load profile
+      try {
+        const res = await fetch(`${API}/api/student/${username}`);
+        const d = await res.json();
+        if (!d.success) {
+          errBanner.textContent = 'Student not found. Please check the username.';
+          errBanner.classList.add('visible');
+          document.getElementById('childProfile').classList.remove('visible');
+          document.getElementById('statsRow').classList.remove('visible');
+          document.getElementById('marksSection').classList.remove('visible');
+          return;
+        }
+        const s = d.student;
+        document.getElementById('childName').textContent = s.name;
+        document.getElementById('childRegNo').textContent = s.register_number;
+        document.getElementById('childCourse').textContent = s.course;
+        document.getElementById('childAvatar').textContent = s.name.charAt(0).toUpperCase();
+        document.getElementById('childProfile').classList.add('visible');
+      } catch(e) {
+        errBanner.textContent = 'Could not connect to server.'; errBanner.classList.add('visible'); return;
+      }
+
+      // Load marks
+      try {
+        const res = await fetch(`${API}/api/marks/${username}`);
+        const d = await res.json();
+        const marks = d.marks || [];
+
+        if (marks.length > 0) {
+          const avg = Math.round(marks.reduce((s,m) => s + m.mark, 0) / marks.length);
+          const top = marks.reduce((a,b) => a.mark > b.mark ? a : b);
+          const bot = marks.reduce((a,b) => a.mark < b.mark ? a : b);
+          document.getElementById('stSubjects').textContent = marks.length;
+          document.getElementById('stAvg').textContent = avg;
+          document.getElementById('stHigh').textContent = top.mark;
+          document.getElementById('stHighSub').textContent = top.subject;
+          document.getElementById('stLow').textContent = bot.mark;
+          document.getElementById('stLowSub').textContent = bot.subject;
+          document.getElementById('statsRow').classList.add('visible');
+
+          const [rc, rl] = remarkClass(avg);
+          document.getElementById('marksContainer').innerHTML = `
+            <table>
+              <thead><tr><th>#</th><th>Subject</th><th>Mark</th><th>Grade</th><th>Progress</th><th>Remark</th></tr></thead>
+              <tbody>
+                ${marks.map((m,i) => {
+                  const [cls, lbl] = remarkClass(m.mark);
+                  return `<tr>
+                    <td style="color:var(--muted)">${i+1}</td>
+                    <td>${m.subject}</td>
+                    <td><strong>${m.mark}</strong> / 100</td>
+                    <td><span class="mark-pill ${gradeClass(m.mark)}">${grade(m.mark)}</span></td>
+                    <td style="width:140px">
+                      <div class="progress-bar-wrap">
+                        <div class="progress-bar" style="width:${m.mark}%;background:${m.mark>=75?'var(--sage)':m.mark>=60?'var(--gold)':'var(--rust)'}"></div>
+                      </div>
+                    </td>
+                    <td><span class="remark ${cls}">${lbl}</span></td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          `;
+        } else {
+          document.getElementById('marksContainer').innerHTML = '<div style="padding:30px;text-align:center;color:var(--muted);font-size:14px">No marks recorded yet for this student.</div>';
+        }
+        document.getElementById('marksSection').classList.add('visible');
+      } catch(e) {
+        document.getElementById('marksContainer').innerHTML = '<div style="padding:24px;color:var(--muted)">Could not load marks.</div>';
+        document.getElementById('marksSection').classList.add('visible');
+      }
+    }
+
+    document.getElementById('childUsername').addEventListener('keydown', e => {
+      if (e.key === 'Enter') viewChild();
+    });
+
+    function logout() { sessionStorage.clear(); window.location.href = 'index.html'; }
+  </script>
+</body>
+</html>

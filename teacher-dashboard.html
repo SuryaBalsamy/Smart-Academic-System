@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Teacher Dashboard — Smart Academic System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink: #0d1117; --cream: #f5f0e8; --gold: #c8a84b; --gold-bg: rgba(200,168,75,0.08);
+      --sage: #4a6741; --rust: #b84c2e;
+      --muted: #6b7280; --border: #d4cfc4; --card: #faf8f4;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--cream); min-height: 100vh; }
+
+    nav {
+      background: var(--ink); padding: 0 40px; height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid rgba(200,168,75,0.2);
+    }
+    .nav-brand { display: flex; align-items: center; gap: 12px; font-family: 'Playfair Display', serif; font-size: 17px; color: var(--cream); font-weight: 700; }
+    .nav-brand .mark { width: 30px; height: 30px; border: 1.5px solid var(--gold); display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--gold); }
+    .nav-right { display: flex; align-items: center; gap: 16px; }
+    .nav-user { font-size: 13px; color: rgba(245,240,232,0.6); }
+    .nav-user strong { color: var(--cream); }
+    .role-badge { font-size: 11px; padding: 3px 10px; background: rgba(200,168,75,0.2); color: var(--gold-light, #e8d08a); border-radius: 20px; }
+    .btn-logout { background: none; border: 1px solid rgba(200,168,75,0.3); color: rgba(245,240,232,0.6); padding: 6px 14px; border-radius: 2px; font-family: 'DM Sans', sans-serif; font-size: 12px; cursor: pointer; transition: all 0.2s; }
+    .btn-logout:hover { border-color: var(--gold); color: var(--gold); }
+
+    main { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+    .page-title { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+    .page-subtitle { font-size: 14px; color: var(--muted); margin-bottom: 36px; }
+
+    .grid { display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 2px; animation: slideIn 0.5s cubic-bezier(0.16,1,0.3,1) both; }
+    @keyframes slideIn { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+    .card-header { padding: 20px 24px; border-bottom: 1px solid var(--border); }
+    .card-header h3 { font-family: 'Playfair Display', serif; font-size: 17px; color: var(--ink); }
+    .card-header p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .card-body { padding: 24px; }
+
+    label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--ink); font-weight: 500; margin-bottom: 7px; }
+    input, select { width: 100%; padding: 11px 14px; background: white; border: 1px solid var(--border); border-radius: 2px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink); outline: none; transition: border-color 0.2s, box-shadow 0.2s; margin-bottom: 16px; }
+    input:focus, select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(200,168,75,0.12); }
+    input::placeholder { color: #b0aaa0; }
+
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 2px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background 0.2s; }
+    .btn-primary { background: var(--ink); color: var(--cream); }
+    .btn-primary:hover { background: #1e2733; }
+    .btn-secondary { background: var(--gold); color: var(--ink); margin-top: 8px; }
+    .btn-secondary:hover { background: #b8922e; }
+
+    .toast { padding: 12px 16px; border-radius: 2px; font-size: 13px; margin-bottom: 16px; display: none; }
+    .toast.success { background: rgba(74,103,65,0.1); border: 1px solid rgba(74,103,65,0.3); color: var(--sage); display: block; }
+    .toast.error   { background: rgba(184,76,46,0.08); border: 1px solid rgba(184,76,46,0.3); color: var(--rust); display: block; }
+
+    /* Students Table */
+    .search-wrap { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+    .search-input { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 2px; font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none; background: white; margin-bottom: 0; }
+    .search-input:focus { border-color: var(--gold); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th { padding: 10px 16px; text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--border); background: rgba(13,17,23,0.02); }
+    td { padding: 13px 16px; font-size: 13px; color: var(--ink); border-bottom: 1px solid rgba(212,207,196,0.4); }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--gold-bg); }
+
+    .btn-select {
+      padding: 5px 12px; background: none;
+      border: 1px solid var(--gold); color: var(--gold);
+      border-radius: 2px; font-size: 12px; cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+    }
+    .btn-select:hover { background: var(--gold); color: var(--ink); }
+
+    .marks-mini-wrap { padding: 20px; }
+    .mark-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .mark-subject { flex:1; font-size: 13px; color: var(--ink); }
+    .mark-value { width: 60px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 2px; font-size: 13px; text-align: center; font-family: 'DM Sans', sans-serif; outline: none; }
+    .mark-value:focus { border-color: var(--gold); }
+    .mark-grade { width: 28px; font-size: 12px; font-weight: 600; }
+
+    .loading { padding: 30px; text-align: center; color: var(--muted); font-size: 14px; }
+    .empty { padding: 30px; text-align: center; color: var(--muted); font-size: 14px; }
+
+    .selected-banner {
+      background: rgba(200,168,75,0.1);
+      border: 1px solid rgba(200,168,75,0.3);
+      padding: 12px 16px;
+      border-radius: 2px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: #8a6e1e;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-brand"><div class="mark">S</div>Smart Academic System</div>
+    <div class="nav-right">
+      <span class="nav-user">Signed in as <strong id="navUsername">—</strong></span>
+      <span class="role-badge">📋 Teacher</span>
+      <button class="btn-logout" onclick="logout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <main>
+    <h1 class="page-title">Teacher Dashboard</h1>
+    <p class="page-subtitle">Enter and manage student marks</p>
+
+    <div class="grid">
+      <!-- LEFT: Add / Update Marks -->
+      <div>
+        <div class="card" style="margin-bottom:20px">
+          <div class="card-header">
+            <h3>Enter Marks</h3>
+            <p>Add or update a student's subject mark</p>
+          </div>
+          <div class="card-body">
+            <div class="toast" id="toast"></div>
+            <div class="selected-banner" id="selectedBanner"></div>
+
+            <label>Student Username</label>
+            <input type="text" id="markUsername" placeholder="e.g. student1"/>
+
+            <label>Subject</label>
+            <input type="text" id="markSubject" placeholder="e.g. Mathematics"/>
+
+            <label>Mark (0–100)</label>
+            <input type="number" id="markValue" min="0" max="100" placeholder="e.g. 87"/>
+
+            <button class="btn btn-primary" onclick="submitMark()">Save Mark</button>
+          </div>
+        </div>
+
+        <!-- Bulk Edit Panel -->
+        <div class="card" id="bulkPanel" style="display:none">
+          <div class="card-header">
+            <h3>Edit All Marks</h3>
+            <p id="bulkTitle">—</p>
+          </div>
+          <div id="marksEditContainer"><div class="loading">Loading…</div></div>
+          <div style="padding:0 20px 20px">
+            <button class="btn btn-secondary" onclick="saveAllMarks()">Save All Changes</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Student List -->
+      <div class="card" style="animation-delay:0.1s">
+        <div class="card-header">
+          <h3>All Students</h3>
+          <p>Click a student to load their marks</p>
+        </div>
+        <div class="search-wrap">
+          <input class="search-input" type="text" id="searchInput" placeholder="Search by name or username…" oninput="filterStudents()"/>
+        </div>
+        <div class="table-wrap" id="studentsContainer">
+          <div class="loading">Loading students…</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const API = 'http://localhost:3000';
+    const user = JSON.parse(sessionStorage.getItem('user') || 'null');
+    if (!user || user.role !== 'teacher') window.location.href = 'index.html';
+    document.getElementById('navUsername').textContent = user.username;
+
+    let allStudents = [];
+    let currentStudent = null;
+    let currentMarks = [];
+
+    function showToast(msg, type='success') {
+      const t = document.getElementById('toast');
+      t.className = `toast ${type}`;
+      t.textContent = msg;
+      setTimeout(() => { t.className = 'toast'; }, 3500);
+    }
+
+    function grade(m) {
+      if (m >= 90) return 'A'; if (m >= 75) return 'B'; if (m >= 60) return 'C'; return 'D';
+    }
+
+    async function loadStudents() {
+      try {
+        const res = await fetch(`${API}/api/students`);
+        const d = await res.json();
+        allStudents = d.students || [];
+        renderStudents(allStudents);
+      } catch(e) {
+        document.getElementById('studentsContainer').innerHTML = '<div class="empty">Could not load students.</div>';
+      }
+    }
+
+    function renderStudents(students) {
+      const c = document.getElementById('studentsContainer');
+      if (!students.length) { c.innerHTML = '<div class="empty">No students found.</div>'; return; }
+      c.innerHTML = `
+        <table>
+          <thead><tr><th>Name</th><th>Username</th><th>Course</th><th>Action</th></tr></thead>
+          <tbody>
+            ${students.map(s => `
+              <tr>
+                <td>${s.name}</td>
+                <td style="color:var(--muted)">${s.username}</td>
+                <td>${s.course}</td>
+                <td><button class="btn-select" onclick="selectStudent('${s.username}','${s.name}')">Select</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function filterStudents() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      renderStudents(allStudents.filter(s => s.name.toLowerCase().includes(q) || s.username.toLowerCase().includes(q)));
+    }
+
+    async function selectStudent(username, name) {
+      currentStudent = { username, name };
+      document.getElementById('markUsername').value = username;
+      document.getElementById('selectedBanner').textContent = `Selected: ${name} (${username})`;
+      document.getElementById('selectedBanner').style.display = 'block';
+
+      // Load bulk edit
+      const bulkPanel = document.getElementById('bulkPanel');
+      bulkPanel.style.display = 'block';
+      document.getElementById('bulkTitle').textContent = `${name} — ${username}`;
+      document.getElementById('marksEditContainer').innerHTML = '<div class="loading">Loading marks…</div>';
+
+      try {
+        const res = await fetch(`${API}/api/marks/${username}`);
+        const d = await res.json();
+        currentMarks = d.marks || [];
+        renderBulkEdit(currentMarks);
+      } catch(e) {
+        document.getElementById('marksEditContainer').innerHTML = '<div class="empty">Could not load marks.</div>';
+      }
+    }
+
+    function renderBulkEdit(marks) {
+      const c = document.getElementById('marksEditContainer');
+      if (!marks.length) { c.innerHTML = '<div class="empty" style="padding:20px">No marks yet for this student.</div>'; return; }
+      c.innerHTML = `
+        <div class="marks-mini-wrap">
+          ${marks.map((m,i) => `
+            <div class="mark-row">
+              <span class="mark-subject">${m.subject}</span>
+              <input class="mark-value" type="number" min="0" max="100" value="${m.mark}" data-subject="${m.subject}" id="bulkMark_${i}"/>
+              <span class="mark-grade" id="bulkGrade_${i}" style="color:${m.mark>=75?'var(--sage)':m.mark>=60?'var(--gold)':'var(--rust)'}">${grade(m.mark)}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      marks.forEach((_,i) => {
+        const inp = document.getElementById(`bulkMark_${i}`);
+        inp.addEventListener('input', () => {
+          const v = parseInt(inp.value);
+          const g = document.getElementById(`bulkGrade_${i}`);
+          g.textContent = isNaN(v) ? '—' : grade(v);
+          g.style.color = v>=75 ? 'var(--sage)' : v>=60 ? 'var(--gold)' : 'var(--rust)';
+        });
+      });
+    }
+
+    async function saveAllMarks() {
+      if (!currentStudent) return;
+      const inputs = document.querySelectorAll('.mark-value');
+      let allOk = true;
+
+      for (const inp of inputs) {
+        const subject = inp.dataset.subject;
+        const mark = parseInt(inp.value);
+        if (isNaN(mark) || mark < 0 || mark > 100) { showToast(`Invalid mark for ${subject}`, 'error'); return; }
+
+        const res = await fetch(`${API}/api/marks`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: currentStudent.username, subject, mark })
+        });
+        const d = await res.json();
+        if (!d.success) { allOk = false; }
+      }
+
+      if (allOk) showToast('All marks updated successfully!', 'success');
+      else showToast('Some marks could not be saved.', 'error');
+    }
+
+    async function submitMark() {
+      const username = document.getElementById('markUsername').value.trim();
+      const subject  = document.getElementById('markSubject').value.trim();
+      const mark     = parseInt(document.getElementById('markValue').value);
+
+      if (!username || !subject || isNaN(mark) || mark < 0 || mark > 100) {
+        showToast('Please fill all fields correctly (mark 0–100).', 'error'); return;
+      }
+
+      try {
+        const res = await fetch(`${API}/api/marks`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, subject, mark })
+        });
+        const d = await res.json();
+        if (d.success) {
+          showToast(`Mark saved: ${subject} = ${mark}`, 'success');
+          document.getElementById('markSubject').value = '';
+          document.getElementById('markValue').value = '';
+          if (currentStudent?.username === username) selectStudent(username, currentStudent.name);
+        } else {
+          showToast(d.message || 'Error saving mark.', 'error');
+        }
+      } catch(e) {
+        showToast('Could not connect to server.', 'error');
+      }
+    }
+
+    function logout() { sessionStorage.clear(); window.location.href = 'index.html'; }
+    loadStudents();
+  </script>
+</body>
+</html>
